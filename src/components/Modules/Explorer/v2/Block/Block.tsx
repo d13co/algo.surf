@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useMemo } from "react";
 import { Outlet, useParams } from "react-router-dom";
 import { useRoundHref, useRoundNavigate } from "src/hooks/useRound";
 import { useHotkeys } from "react-hotkeys-hook";
@@ -19,6 +19,7 @@ import { ArrowLeftFromLine, ArrowRightFromLine, TriangleAlert, Info } from "luci
 import TabsUnderline from "src/components/v2/shadcn-studio/tabs/tabs-11";
 import BlockUpgradeCard from "./BlockUpgradeCard";
 import BlockProtocol from "./BlockProtocol";
+import { blockSize } from "src/packages/core-sdk/utils/blockSize";
 import {
   Tooltip,
   TooltipContent,
@@ -40,6 +41,17 @@ const txnTypeMap: Record<string, [string, string]> = {
 /** Blocks a Shift+arrow jumps. */
 const BLOCK_JUMP = 100;
 
+function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KiB`;
+  return `${(n / 1024 / 1024).toFixed(2)} MiB`;
+}
+
+function formatFill(fill: number): string {
+  const pct = fill * 100;
+  return `${pct >= 10 ? pct.toFixed(1) : pct.toFixed(2)}%`;
+}
+
 function Block(): JSX.Element {
   const navigate = useRoundNavigate();
   const roundHref = useRoundHref();
@@ -51,6 +63,17 @@ function Block(): JSX.Element {
   const { data: blockHash } = useBlockHash(numId);
 
   const blockInstance = blockInfo ? new CoreBlock(blockInfo) : null;
+  const size = useMemo(() => {
+    if (!blockInfo) return null;
+    // An unexpected txn shape must hide the cell, not take the page down.
+    try {
+      return blockSize(blockInfo);
+    } catch (e) {
+      console.warn("blockSize failed", e);
+      return null;
+    }
+  }, [blockInfo]);
+  const sizeApprox = !!size && (size.check === "load" || size.uncertain > 0);
 
   useTitle(`Block ${id}`);
 
@@ -202,6 +225,53 @@ function Block(): JSX.Element {
                         </div>
                       </div>
                     </div>
+
+                    {size ? (
+                      <div className="col-span-12 sm:col-span-6">
+                        <div className="mt-2.5">
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <span>Size</span>
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span className="cursor-default inline-flex shrink-0">
+                                    <Info size={15} />
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent className="bg-black text-white border-border max-w-xs">
+                                  <p>
+                                    {sizeApprox ? "About " : ""}
+                                    {size.bytes.toLocaleString()} of {size.limit.toLocaleString()} bytes
+                                    (MaxTxnBytesPerBlock). Counts each transaction's encoded size in the
+                                    block, as go-algorand does when filling it; the header isn't counted.
+                                  </p>
+                                  {size.check === "match" ? (
+                                    <p className="mt-1">Consistent with the load recorded in the block header (±5 bytes).</p>
+                                  ) : null}
+                                  {size.uncertain > 0 ? (
+                                    <p className="mt-1">
+                                      Could be up to {size.uncertain} bytes more: some access-list references to
+                                      the sender can be encoded two ways, and the indexer doesn't say which.
+                                    </p>
+                                  ) : null}
+                                  {size.check === "load" ? (
+                                    <p className="mt-1">
+                                      Taken from the load recorded in the block header (to within ~5 bytes):
+                                      this block has transaction data the byte count doesn't recognize.
+                                    </p>
+                                  ) : null}
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
+                          <div className="mt-2.5 text-foreground">
+                            {sizeApprox ? "~" : ""}
+                            {formatBytes(size.bytes)}
+                            <span className="text-muted-foreground"> · {formatFill(size.fill)} full</span>
+                          </div>
+                        </div>
+                      </div>
+                    ) : null}
 
                     <div className="col-span-12 sm:col-span-6">
                       <BlockProtocol protocol={blockInstance.getUpgradeState().currentProtocol} />
