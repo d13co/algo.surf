@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-10-20T19:20:34Z",
+  "generatedAt": "2026-12-23T16:29:22Z",
   "source": {
     "repo": "algorand/go-algorand",
-    "ref": "master",
-    "commit": "c72ae3ca2a4e47054057760916a7f2e4585b5256"
+    "ref": "6e925f45b2e68a48dad7dea760075bb04c328497",
+    "commit": "6e925f45b2e68a48dad7dea760075bb04c328497"
   },
   "current": "https://github.com/algorandfoundation/specs/tree/73c43b4a9699390884c51e2a9598d49e28373d10",
   "versions": {
@@ -322,7 +322,7 @@
       "spec": "https://github.com/algorandfoundation/specs/tree/73c43b4a9699390884c51e2a9598d49e28373d10",
       "voteRounds": 10000,
       "threshold": 9000,
-      "description": "Prevents closing an account whose minimum balance requirement exceeds the base."
+      "description": "Prevents closing an account whose minimum balance requirement exceeds the base, such as an app's size sponsor."
     },
     "future": {
       "name": "vFuture",
@@ -411,6 +411,14 @@
       "voteRounds": 10000,
       "threshold": 9000,
       "description": "Is the protocol AF's FNet runs, with the same parameters as ConsensusV42"
+    },
+    "fnet6": {
+      "name": "fnet6",
+      "avm": 14,
+      "goConst": "ConsensusVFnet6",
+      "voteRounds": 10000,
+      "threshold": 9000,
+      "description": "Previews vFuture on AF's FNet, on top of v43. Accounts can sign with Falcon-512, ML-DSA-44/65/87, ECDSA (secp256k1 or secp256r1) or salted Ed25519, or be a salted LogicSig, with fees that depend on signature size and verification cost. TEAL v14 adds mldsa_verify, sumhash512, bmodexp and Falcon-512 verification. LogicSigs must read all their arguments, heartbeats can be grouped with app calls and asset creations, and suspension for absence applies to every online account."
     }
   }
 }

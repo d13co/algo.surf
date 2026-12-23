@@ -35,6 +35,16 @@ const REF = refArgIndex !== -1 ? process.argv[refArgIndex + 1] : "master";
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "consensus-versions.json");
 
+// Replaces the go-algorand doc comment where that says too little about what a version introduces.
+const DESCRIPTIONS = {
+  ConsensusVFnet6:
+    "Previews vFuture on AF's FNet, on top of v43. Accounts can sign with Falcon-512, ML-DSA-44/65/87, " +
+    "ECDSA (secp256k1 or secp256r1) or salted Ed25519, or be a salted LogicSig, with fees that depend on " +
+    "signature size and verification cost. TEAL v14 adds mldsa_verify, sumhash512, bmodexp and Falcon-512 " +
+    "verification. LogicSigs must read all their arguments, heartbeats can be grouped with app calls and " +
+    "asset creations, and suspension for absence applies to every online account.",
+};
+
 async function fetchText(path) {
   const url = `https://raw.githubusercontent.com/${REPO}/${REF}/${path}`;
   const res = await fetch(url);
@@ -234,7 +244,8 @@ async function main() {
     if (SPEC_URL_RE.test(info.protocol)) entry.spec = info.protocol;
     if (params.UpgradeVoteRounds) entry.voteRounds = params.UpgradeVoteRounds;
     if (params.UpgradeThreshold) entry.threshold = params.UpgradeThreshold;
-    if (info.description) entry.description = info.description;
+    const description = DESCRIPTIONS[goConst] ?? info.description;
+    if (description) entry.description = description;
 
     entries.push({ protocol: info.protocol, entry });
   }
@@ -258,6 +269,9 @@ async function main() {
   else if (!versions[current]?.avm) problems.push(`current version ${current} has no avm`);
   const withAvm = entries.filter((e) => e.entry.avm).length;
   if (withAvm < 20) problems.push(`only ${withAvm} versions have an avm (expected >= 20)`);
+  for (const goConst of Object.keys(DESCRIPTIONS)) {
+    if (!byConst.has(goConst)) problems.push(`${goConst} has a description here but is not in ${REF}`);
+  }
   if (problems.length) {
     console.error("gen-consensus-versions: parse looks wrong, refusing to write:");
     for (const p of problems) console.error(`  - ${p}`);
