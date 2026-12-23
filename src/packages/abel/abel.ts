@@ -3,6 +3,7 @@ import { getNodeConfig } from "../../utils/nodeConfig";
 import { AlgorandClient } from "@algorandfoundation/algokit-utils";
 import { A_AssetTiny } from "../core-sdk/types";
 import { AssetTinyLabels } from "abel-ghost-sdk";
+import { abelReaderAccount } from "./readerAccount";
 
 const config = getNodeConfig();
 const network = process.env.REACT_APP_NETWORK;
@@ -25,7 +26,7 @@ export const abel = new AbelGhostSDK({
   concurrency: 7,
   registryAppId: isMainnet ? BigInt(2914159523) : undefined,
   ghostAppId: isMainnet ? BigInt(3381542955) : undefined,
-  readerAccount: isMainnet ? "Y76M3MSY6DKBRHBL7C3NNDXGS5IIMQVQVUAB6MP4XEMMGVF2QWNPL226CA" : undefined,
+  readerAccount: abelReaderAccount,
   // The SDK re-caches suggested params after every call, so this, not the 20s
   // above, is what the cache timeout ends up being. Its own default is 75ms,
   // which costs a params request per fetch that is not part of the same burst.
