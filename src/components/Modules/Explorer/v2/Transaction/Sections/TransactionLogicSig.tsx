@@ -8,8 +8,7 @@ import ApplicationProgram from "../../ApplicationProgram";
 import LinkToAccount from "../../Links/LinkToAccount";
 import LinkToLsigTemplate from "../../Links/LinkToLsigTemplate";
 import { useLsig } from "src/hooks/useLsig";
-
-import MultiFormatViewer from "src/components/v2/MultiFormatViewer";
+import LogicSigArgs from "./LogicSigArgs";
 
 /**
  * The program's address, Hash("Program" || program): the escrow, or the delegated program's id.
@@ -53,7 +52,6 @@ function TransactionLogicSig({
 
   const logicB64 = sig.logicsig?.logic ? bytesToBase64(sig.logicsig.logic) : "";
   const argsB64 = sig.logicsig?.args?.map(a => bytesToBase64(a));
-  const hasArgs = argsB64 && argsB64.length > 0;
 
   return (
     <div className="mt-6 rounded-lg bg-background-card overflow-hidden" id="logicsig">
@@ -100,44 +98,14 @@ function TransactionLogicSig({
               </div>
             ) : null}
           </div>
+          {/* Keyed: ApplicationProgram keeps the program it mounted with. */}
           <ApplicationProgram
+            key={logicB64}
             id={0}
             name="Logic program"
             program={logicB64}
           />
-          {hasArgs ? (
-            <div className="mt-6">
-              <div className="text-muted-foreground mb-2">
-                Logic signature arguments
-              </div>
-              <div className="space-y-2">
-                {argsB64.map(
-                  (arg: string, index: number) => (
-                    <div
-                      key={arg + index}
-                      className="flex items-center gap-2 text-[13px]"
-                    >
-                      <span className="shrink-0 tabular-nums">
-                        {String(index).padStart(2, "0")}.
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <MultiFormatViewer
-                          view="auto"
-                          includeNum={
-                            index === 0 ? undefined : "auto"
-                          }
-                          value={arg}
-                        />
-                        <span className="text-muted-foreground">
-                          {Buffer.from(arg, "base64").length} bytes
-                        </span>
-                      </div>
-                    </div>
-                  ),
-                )}
-              </div>
-            </div>
-          ) : null}
+          <LogicSigArgs args={argsB64} />
         </div>
       ) : null}
     </div>

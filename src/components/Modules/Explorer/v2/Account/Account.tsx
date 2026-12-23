@@ -10,7 +10,8 @@ import { useAddressBook } from "src/hooks/useAddressBook";
 import { CoreAccount } from "src/packages/core-sdk/classes/core/CoreAccount";
 import {
   getAttachedPqSig,
-  pqSigSchemeLabel,
+  pqSigAccountLabel,
+  pqSigAccountTooltip,
 } from "src/packages/core-sdk/utils/pqsig";
 import {
   useAccount,
@@ -576,11 +577,11 @@ function Account(): JSX.Element {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Chip variant="success" onClick={() => {}}>
-                              PQ ({pqSigSchemeLabel(pqSig)})
+                              {pqSigAccountLabel(pqSig)}
                             </Chip>
                           </TooltipTrigger>
                           <TooltipContent className="bg-black text-white border-border">
-                            <p>This account signs transactions with the {pqSigSchemeLabel(pqSig)} post-quantum signature scheme. Click to view the signature.</p>
+                            <p>{pqSigAccountTooltip(pqSig)}</p>
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
