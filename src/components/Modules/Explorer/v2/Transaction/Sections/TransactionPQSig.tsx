@@ -65,8 +65,7 @@ function TransactionPQSig({
 
           {logicSig ? (
             <div className="col-span-12">
-              {/* Keyed: ApplicationProgram keeps the program it mounted with. */}
-              <ApplicationProgram key={logicSig.program} id={0} name="Logic program" program={logicSig.program} />
+              <ApplicationProgram id={0} name="Logic program" program={logicSig.program} />
               <LogicSigArgs args={logicSig.args} />
             </div>
           ) : (

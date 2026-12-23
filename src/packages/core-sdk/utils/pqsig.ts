@@ -3,8 +3,8 @@ import msgpack from "msgpack-lite";
 import { A_SearchTransaction_PQSig } from "../types";
 
 /**
- * "pqsig" transaction signatures are not part of algosdk's
- * indexer models, so they are carried out-of-band on the Transaction
+ * The indexer's "pqsig" transaction signature as sent (base64), which algosdk's
+ * model decodes to bytes. It is carried out-of-band on the Transaction
  * instance under this property. The IDB serializer (src/db/sdk-serializer.ts)
  * persists it alongside the model's encoding data.
  */
@@ -136,7 +136,7 @@ export function pqSigAccountLabel(pqsig: A_SearchTransaction_PQSig): string {
 export function pqSigAccountTooltip(pqsig: A_SearchTransaction_PQSig): string {
   return (
     lookupScheme(pqsig)?.accountTooltip ??
-    `This account signs transactions with the ${pqSigSchemeLabel(pqsig)}${isPostQuantumScheme(pqsig) ? " post-quantum" : ""} signature scheme. Click to view the signature.`
+    `This account's transactions are signed with the ${pqSigSchemeLabel(pqsig)}${isPostQuantumScheme(pqsig) ? " post-quantum" : ""} signature scheme. Click to view the signature.`
   );
 }
 

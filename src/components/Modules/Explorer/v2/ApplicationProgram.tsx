@@ -18,11 +18,18 @@ interface WordCount {
   count: number;
 }
 
-function ApplicationProgram(props: {
+interface ApplicationProgramProps {
   name: string;
   program: string;
   id: number;
-}): JSX.Element {
+}
+
+/** Keyed, as ProgramViewer's state (source, encoding) is for the program it mounted with. */
+function ApplicationProgram(props: ApplicationProgramProps): JSX.Element {
+  return <ProgramViewer key={props.program} {...props} />;
+}
+
+function ProgramViewer(props: ApplicationProgramProps): JSX.Element {
   const { name, program, id } = props;
 
   const [encoding, setEncoding] = useState(PROGRAM_ENCODING.BASE64);

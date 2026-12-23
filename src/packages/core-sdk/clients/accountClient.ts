@@ -55,8 +55,8 @@ export class AccountClient{
             req.maxRound(maxRound);
         }
 
-        // Decode from the raw body: algosdk's models drop post-quantum
-        // signatures (signature.pqsig), which fnet transactions can carry.
+        // Decode from the raw body, to also keep signature.pqsig as the indexer
+        // sent it (see utils/pqsig.ts).
         const body = new TextDecoder().decode(await req.doRaw());
         const response = decodeJSON(body, indexerModels.TransactionsResponse);
         const transactions = (response.transactions ?? []) as indexerModels.Transaction[];

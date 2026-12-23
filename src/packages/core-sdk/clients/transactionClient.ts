@@ -32,8 +32,8 @@ export class TransactionClient {
     }
 
     async get(id: string): Promise<indexerModels.Transaction> {
-        // Decode from the raw body: algosdk's models drop post-quantum
-        // signatures (signature.pqsig), which fnet transactions can carry.
+        // Decode from the raw body, to also keep signature.pqsig as the indexer
+        // sent it (see utils/pqsig.ts).
         const body = new TextDecoder().decode(
             await this.indexer.lookupTransactionByID(id).doRaw()
         );

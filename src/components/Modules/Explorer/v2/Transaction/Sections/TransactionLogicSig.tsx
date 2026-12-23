@@ -98,9 +98,7 @@ function TransactionLogicSig({
               </div>
             ) : null}
           </div>
-          {/* Keyed: ApplicationProgram keeps the program it mounted with. */}
           <ApplicationProgram
-            key={logicB64}
             id={0}
             name="Logic program"
             program={logicB64}
